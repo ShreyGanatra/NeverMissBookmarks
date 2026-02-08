@@ -1,0 +1,35 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id                   String     @id @default(cuid())
+  linkedinCookie       String
+  linkedinName         String?
+  linkedinEmail        String?
+  lastPaginationToken  String?
+  hasMoreLinkedIn      Boolean    @default(false)
+  createdAt            DateTime   @default(now())
+  updatedAt            DateTime   @updatedAt
+  bookmarks            Bookmark[]
+}
+
+model Bookmark {
+  id                 String   @id @default(cuid())
+  postUrn            String   @unique
+  text               String?
+  authorName         String?
+  authorHeadline     String?
+  authorProfileImage String?
+  postUrl            String?
+  savedAt            DateTime @default(now())
+  syncedAt           DateTime @default(now())
+  userId             String
+  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
